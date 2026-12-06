@@ -1,0 +1,31 @@
+# Keep the build context small and reproducible: everything the image needs is
+# rebuilt inside the Dockerfile from source.
+.git
+.github
+docs
+
+# Node / Angular — reinstalled and rebuilt in the frontend stage
+frontend/node_modules
+frontend/dist
+frontend/.angular
+
+# Gradle / Java — rebuilt in the backend stage
+backend/.gradle
+backend/build
+**/*.class
+
+# IDE / OS
+.idea
+.vscode
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local secrets and environment — must never enter an image
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+.shiplens

@@ -1,0 +1,42 @@
+# Gradle / Java
+.gradle/
+build/
+out/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Local secrets and environment
+.env
+.env.*
+*.local
+*.local.json
+*.pem
+*.key
+*.p12
+*.jks
+
+# Fetched repository history, logs, scanner output
+.shiplens/
+*.log
+.dccache
+.snyk-cache/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Local tool settings and internal development notes (not published)
+.claude/
+docs/

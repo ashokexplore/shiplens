@@ -1,0 +1,77 @@
+spring:
+  application:
+    name: shiplens
+  datasource:
+    url: ${SHIPLENS_DB_URL:jdbc:postgresql://localhost:5432/shiplens}
+    username: ${SHIPLENS_DB_USER:shiplens}
+    # Never hard-coded: set SHIPLENS_DB_PASSWORD where the database needs one.
+    password: ${SHIPLENS_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema; Hibernate only verifies the mapping.
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  address: 127.0.0.1   # Local-first, secure by default: not reachable from the network.
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+  servlet:
+    session:
+      tracking-modes: cookie
+      # A session holds only the person's Git sign-ins (in memory). It ends after this long idle.
+      timeout: ${SHIPLENS_SESSION_TIMEOUT:8h}
+      cookie:
+        http-only: true
+        same-site: strict
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+shiplens:
+  web:
+    # The names this application answers to. A request sent to any other name is refused, which
+    # stops a foreign web site that points its own name at this computer from reading the API.
+    allowed-hosts: ${SHIPLENS_ALLOWED_HOSTS:localhost,127.0.0.1,[::1]}
+  repositories:
+    # Optional allow-list of folders that may contain registered repositories, for example
+    # ~/code or C:\Repos. Empty means any local folder is allowed.
+    allowed-roots: ${SHIPLENS_ALLOWED_ROOTS:}
+    # Hosts a repository may be fetched from by its link (comma-separated), for example
+    # github.com or a GitHub Enterprise host. Nothing else is ever connected to.
+    remote-hosts: ${SHIPLENS_GIT_HOSTS:github.com}
+    # Where fetched history is kept. Empty means .shiplens/repositories in the user's home folder.
+    cache-dir: ${SHIPLENS_CACHE_DIR:}
+  git:
+    # Whether "Sign in" opens the Git host's sign-on window (Git Credential Manager). The window
+    # opens on the computer ShipLens runs on, so this is only for running it on your own computer.
+    # A deployed ShipLens turns it off and asks each person for their own access token.
+    sign-on-window: ${SHIPLENS_SIGN_ON_WINDOW:true}
+  scan:
+    batch-size: 500
+    # Tags whose short name matches are flagged as release tags (v1.2.3, release-2026.11, 4.0).
+    release-tag-pattern: '^(v|V|release[-/_]?|rel[-/_]?)?\d+(\.\d+)+([-.+_].*)?$'

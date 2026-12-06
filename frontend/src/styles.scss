@@ -1,0 +1,283 @@
+// ShipLens theme. One Material 3 theme serves light and dark mode through `color-scheme`;
+// the theme toggle only switches the class on <html>. To apply your own brand colours,
+// replace the palette and the font families here — nothing else refers to colours directly.
+@use '@angular/material' as mat;
+
+$font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+html {
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: (
+        plain-family: $font,
+        brand-family: $font,
+      ),
+      density: 0,
+    )
+  );
+
+  // The application uses blue, white and black only: white surfaces with black text in light
+  // mode, black surfaces with white text in dark mode, and blue for everything that stands out.
+  --riq-blue: light-dark(#1a56b0, #7dadf0);
+  --mat-sys-primary: var(--riq-blue);
+  --mat-sys-on-primary: light-dark(#ffffff, #000000);
+  --mat-sys-background: light-dark(#ffffff, #000000);
+  --mat-sys-surface: light-dark(#ffffff, #000000);
+  --mat-sys-surface-container-lowest: light-dark(#ffffff, #000000);
+  --mat-sys-surface-container-low: light-dark(#ffffff, #0b0b0b);
+  --mat-sys-surface-container: light-dark(#f7f7f7, #111111);
+  --mat-sys-surface-container-high: light-dark(#f2f2f2, #161616);
+  --mat-sys-surface-container-highest: light-dark(#ececec, #1c1c1c);
+  --mat-sys-on-background: light-dark(#000000, #ffffff);
+  --mat-sys-on-surface: light-dark(#000000, #ffffff);
+  --mat-sys-on-surface-variant: light-dark(#3d3d3d, #c9c9c9);
+  --mat-sys-outline: light-dark(#6b6b6b, #9a9a9a);
+  --mat-sys-outline-variant: light-dark(#d4d4d4, #2e2e2e);
+
+  // Statuses carry no colour of their own: the text always says the level.
+  --riq-positive: var(--riq-blue);
+  --riq-info: var(--mat-sys-on-surface-variant);
+  --riq-watch: var(--mat-sys-on-surface);
+  --riq-warning: var(--mat-sys-on-surface);
+  --riq-critical: var(--mat-sys-on-surface);
+}
+
+html.light {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: $font;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+h1 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.page {
+  // Centred, and narrow enough to read without the eyes travelling from edge to edge.
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.span-3 { grid-column: span 3; }
+.span-4 { grid-column: span 4; }
+.span-5 { grid-column: span 5; }
+.span-6 { grid-column: span 6; }
+.span-7 { grid-column: span 7; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: span 12; }
+
+@media (max-width: 900px) {
+  .span-3,
+  .span-4,
+  .span-5,
+  .span-6,
+  .span-7,
+  .span-8 {
+    grid-column: span 12;
+  }
+}
+
+.panel {
+  background: var(--mat-sys-surface-container-low);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+// Plain, accessible data tables.
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  caption {
+    text-align: left;
+    font-weight: 600;
+    padding-bottom: 8px;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--mat-sys-on-surface-variant);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  td.num,
+  th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .path {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+    word-break: break-all;
+  }
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+// A labelled status: colour is never the only signal, the text always says the level.
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  // Keep the pill shape when the badge is a grid or flex item.
+  align-self: start;
+  justify-self: start;
+}
+
+.tone-positive, .tone-low { color: var(--riq-positive); }
+.tone-info { color: var(--riq-info); }
+.tone-watch, .tone-medium { color: var(--riq-watch); }
+.tone-warning, .tone-high { color: var(--riq-warning); }
+.tone-critical { color: var(--riq-critical); }
+
+// Horizontal bar used for effort shares and factor points.
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--mat-sys-surface-container-highest);
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--mat-sys-primary);
+  }
+}
+
+.up { color: var(--riq-positive); }
+.down { color: var(--riq-warning); }
+
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error-box {
+  border: 1px solid var(--riq-critical);
+  color: var(--riq-critical);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+
+  &:focus {
+    left: 8px;
+    top: 8px;
+    z-index: 1000;
+    background: var(--mat-sys-surface);
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+}
+
+// Printing: only the document itself, in black on white.
+@media print {
+  .no-print,
+  header.top,
+  .skip-link {
+    display: none !important;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  .page {
+    padding: 0;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

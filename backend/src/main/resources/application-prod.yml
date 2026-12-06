@@ -1,0 +1,25 @@
+# Container profile, activated by SPRING_PROFILES_ACTIVE=prod (set in the Dockerfile).
+#
+# Only settings that must differ from a local run live here; everything else, including the
+# environment-driven datasource, is inherited from application.yml. Set at least:
+#   SHIPLENS_DB_URL, SHIPLENS_DB_USER, SHIPLENS_DB_PASSWORD   the PostgreSQL connection
+#   SHIPLENS_ALLOWED_HOSTS   the host name(s) the UI/API are reached at, comma-separated
+#                            (e.g. shiplens.example.com)
+#
+# ShipLens has no login of its own. Put it behind an authenticating reverse proxy before
+# exposing it to anyone but yourself.
+
+server:
+  # A container must accept connections from outside itself; the base profile binds 127.0.0.1.
+  address: 0.0.0.0
+  servlet:
+    session:
+      cookie:
+        # Serve ShipLens over HTTPS (for example behind a TLS-terminating proxy).
+        secure: true
+
+shiplens:
+  git:
+    # A sign-on window would open on the server, never in the person's browser: each person
+    # signs in with their own access token, held in their own session.
+    sign-on-window: false

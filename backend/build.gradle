@@ -1,0 +1,87 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'io.github.ashokexplore.shiplens'
+version = '0.1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Spring Boot 4.2.0 already manages secure, mature versions of the libraries that previously
+// needed hand-pinning here (spring-framework 7.1.0, tomcat 11.0.27, log4j2 2.26.1,
+// commons-lang3 3.21.0, jackson 3.1.8, micrometer 1.18.0, logback 1.6.6, flyway 12.11.0,
+// hibernate 7.4.15), so the old SB-3.5-era overrides are gone.
+//
+// The one exception: Spring Boot 4.2.0 manages postgresql 42.7.14, but the PostgreSQL driver
+// advisories (SQL injection, "failing open", NUL-byte) are fixed in 42.7.15 (released
+// 2026-11-23). Remove this line once the Spring
+// Boot version in use manages 42.7.15 or newer.
+ext['postgresql.version'] = '42.7.15'
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    // Spring Boot 4 moved Flyway auto-configuration into its own module, so plain flyway-core no
+    // longer runs migrations on startup. The starter brings flyway-core plus that auto-config;
+    // flyway-database-postgresql adds the PostgreSQL-specific support Flyway needs.
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    implementation 'org.eclipse.jgit:org.eclipse.jgit:7.8.1.202611041320-r'
+    // OpenAPI document at /v3/api-docs, generated from the controllers (API first).
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.1'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    // Spring Boot 4 removed MockMvc support from spring-boot-starter-test; the web-layer
+    // integration tests (@AutoConfigureMockMvc / MockMvc) need this dedicated test starter.
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    // Real PostgreSQL binaries started in-process: schema tests need no Docker or local install.
+    testImplementation 'io.zonky.test:embedded-postgres:2.2.3'
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.withType(Test).configureEach {
+    // Opt-in volume check: gradle test -Pshiplens.perf=true
+    systemProperty 'shiplens.perf', providers.gradleProperty('shiplens.perf').getOrElse('false')
+    testLogging { events 'failed'; exceptionFormat 'full' }
+}
+
+// The built Angular UI (frontend: npm run build) is served by the application from /.
+processResources {
+    from('../frontend/dist/frontend/browser') {
+        into 'static'
+    }
+}
+
+// Demo mode: the real application on a throw-away embedded PostgreSQL with generated data.
+tasks.register('runDemo', JavaExec) {
+    group = 'application'
+    description = 'Runs ShipLens against an embedded PostgreSQL with a generated demo repository.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.ashokexplore.shiplens.demo.DemoApplication'
+    // Fetching a repository by its link needs the same certificate trust as the build itself.
+    if (System.getProperty('javax.net.ssl.trustStoreType')) {
+        systemProperty 'javax.net.ssl.trustStoreType', System.getProperty('javax.net.ssl.trustStoreType')
+    }
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
